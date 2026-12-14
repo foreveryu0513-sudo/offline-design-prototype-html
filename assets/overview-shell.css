@@ -1,10 +1,41 @@
-/* One delivery theme for current and historical overview content. Product screenshots remain unchanged. */
-:root{--delivery-paper:#f5f5ef;--delivery-ink:#202723;--delivery-muted:#626d65;--delivery-line:#d9dfd5;--delivery-gallery:#eef0eb}
-body{background:var(--delivery-paper);color:var(--delivery-ink);font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif}
-.delivery-title,.top h1{font-size:30px;line-height:42px;font-weight:700;letter-spacing:normal;margin:0}
-.delivery-section,.intro-grid h2,.section-head h3,.chapter h2{font-size:20px;line-height:30px;font-weight:700;letter-spacing:normal}
-.delivery-body,.top p,.intro-grid p{font-size:15px;line-height:27px;font-weight:400;color:var(--delivery-ink)}
-.delivery-label,.delivery-note,.shot-card figcaption,.section-head p{font-size:12px;line-height:19.2px;font-weight:400;letter-spacing:normal}
-.delivery-meta,.eyebrow,.footer{font-size:13px;line-height:23.4px;color:var(--delivery-muted);letter-spacing:normal}
-.wrap{max-width:1500px;margin:auto;padding:0 32px}.top{padding:36px 0 0;border:0}.top h1{margin:0 0 12px}.top p{max-width:none;margin:0}.eyebrow{display:none}body>.toolbar{display:none}main.wrap{padding-top:28px}.intro-grid{display:flex;flex-direction:column;gap:24px;margin-bottom:40px}.intro-grid article{border:0;padding:0}.intro-grid h2{margin:0 0 4px}.compare,.second-row{display:grid;gap:32px;align-items:start}.compare{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}.section,.group{border:1px solid var(--delivery-line);border-radius:12px;background:#fff}.section-head{padding:21px 24px 17px}.section-head h3{margin:0}.gallery,.screens{background:var(--delivery-gallery);padding:22px 24px 26px;gap:18px;align-items:flex-start}.shot-card,.details .shot-card,.screen{width:240px}.shot-card figcaption,.screen figcaption{height:48px;min-height:48px;margin:0}.shot{border-radius:0}.chapter{margin-bottom:32px}.section-head p{margin:8px 0 0}.intro-grid article:first-child{margin-top:0}
-@media(max-width:1050px){.compare,.second-row{grid-template-columns:minmax(0,1fr)}}@media(max-width:720px){.wrap{padding:0 16px}.top{padding-top:24px}.top h1{font-size:30px}.gallery,.screens{padding:18px 16px}.section-head{padding:18px 16px}.shot-card,.details .shot-card{width:240px}}
+/* Opt-in theme for a current overview. Frozen historical files keep their own CSS.
+   Apply delivery-overview to the overview wrapper; use delivery-* classes only.
+   Product UI belongs in images or isolated documents, outside these role classes. */
+.delivery-overview {
+  --delivery-paper: #f5f5ef;
+  --delivery-ink: #202723;
+  --delivery-muted: #626d65;
+  --delivery-line: #d9dfd5;
+  --delivery-gallery: #eef0eb;
+  background: var(--delivery-paper);
+  color: var(--delivery-ink);
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}
+.delivery-overview .delivery-title {font-size:30px;line-height:42px;font-weight:700;letter-spacing:normal;margin:0}
+.delivery-overview .delivery-section {font-size:20px;line-height:30px;font-weight:700;letter-spacing:normal;margin:0}
+.delivery-overview .delivery-body {font-size:15px;line-height:27px;font-weight:400;color:var(--delivery-ink);margin:0}
+.delivery-overview .delivery-label,
+.delivery-overview .delivery-note {font-size:12px;line-height:19.2px;font-weight:400;letter-spacing:normal;margin:0}
+.delivery-overview .delivery-meta {font-size:13px;line-height:23.4px;font-weight:400;color:var(--delivery-muted);letter-spacing:normal;margin:0}
+.delivery-overview .delivery-wrap {max-width:1500px;margin:auto;padding:0 32px}
+.delivery-overview .delivery-header {display:flex;flex-direction:column;gap:12px;padding:36px 0 0}
+.delivery-overview .delivery-main {padding-top:28px}
+.delivery-overview .delivery-intro {display:flex;flex-direction:column;gap:24px;margin-bottom:40px}
+.delivery-overview .delivery-intro-item {display:flex;flex-direction:column;gap:4px}
+.delivery-overview .delivery-compare {display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:32px;align-items:start}
+.delivery-overview .delivery-panel {min-width:0;border:1px solid var(--delivery-line);border-radius:12px;background:#fff}
+.delivery-overview .delivery-panel-head {display:flex;flex-direction:column;gap:8px;padding:21px 24px 17px}
+.delivery-overview .delivery-gallery {display:flex;overflow-x:auto;background:var(--delivery-gallery);padding:22px 24px 26px;gap:18px;align-items:flex-start}
+.delivery-overview .delivery-shot {width:240px;flex:0 0 240px;margin:0}
+.delivery-overview .delivery-caption {min-height:48px;margin:0;overflow-wrap:anywhere}
+.delivery-overview .delivery-image {display:block;width:100%;height:auto}
+.delivery-overview .delivery-chapter {margin-bottom:32px}
+@media (max-width:1050px) {
+  .delivery-overview .delivery-compare {grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:720px) {
+  .delivery-overview .delivery-wrap {padding:0 16px}
+  .delivery-overview .delivery-header {padding-top:24px}
+  .delivery-overview .delivery-gallery {padding:18px 16px}
+  .delivery-overview .delivery-panel-head {padding:18px 16px}
+}
