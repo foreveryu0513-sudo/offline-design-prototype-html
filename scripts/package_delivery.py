@@ -77,13 +77,18 @@ def commit_mutable(files):
                 temporary.unlink(missing_ok=True)
 
 
-def package(config, out):
+def package(config, out, *, online=False):
     config, out = Path(config), Path(out)
     cfg = json.loads(config.read_text(encoding='utf-8'))
     previous_path = out / 'delivery.json'
     previous = json.loads(previous_path.read_text(encoding='utf-8')) if previous_path.exists() else {}
     require(re.fullmatch(r'[a-z0-9-]+', cfg['projectId']), 'Invalid project ID')
     require(not previous or previous['projectId'] == cfg['projectId'], 'Output belongs to another project')
+    web_source = cfg.get('webManifest')
+    require('webManifest' not in cfg or isinstance(web_source, str) and web_source.strip(),
+            'Expected a path to the web manifest')
+    require(web_source or not (online or 'web' in previous),
+            'Online delivery requires webManifest. Use a separate output for offline-only builds.')
     aliases = list(dict.fromkeys(previous.get('legacyLatestAliases', []) + cfg.get('legacyLatestAliases', [])))
     for rel in aliases:
         require(isinstance(rel, str) and re.fullmatch(r'versions/[a-z0-9-]+/index\.html', rel), 'Unsafe legacy alias')
@@ -112,7 +117,7 @@ def package(config, out):
     bodies = {}
     for vid, record in records.items():
         data = output_path(record['url']).read_bytes()
-        require(digest(data) == record['sha256'], 'Historical hash mismatch: ' + vid)
+        require(data.strip() and digest(data) == record['sha256'], 'Historical hash mismatch: ' + vid)
         bodies[vid] = data
         if record.get('presentationUrl'):
             display = output_path(record['presentationUrl']).read_bytes()
@@ -131,6 +136,7 @@ def package(config, out):
         require(re.fullmatch(r'[a-z0-9-]+', vid) and vid not in declared, 'Invalid or duplicate version ID')
         declared.add(vid)
         data = source_bytes(version['source'])
+        require(data.strip(), 'Empty offline snapshot: ' + vid)
         sha = digest(data)
         metadata = {k: v for k, v in version.items()
                     if k not in {'source', 'presentationSource', 'url', 'sha256', 'presentationUrl', 'presentationSha256'}}
@@ -195,8 +201,37 @@ def package(config, out):
                '</title><script>location.replace("../../"+location.search+location.hash)</script>'
                '<a href="../../">打开最新项目</a>').encode('utf-8')
     mutable = {output_path(rel): landing for rel in aliases}
-    # Read the verified original bytes, never a URL which may now be an alias.
-    mutable[out / 'index.html'] = bodies[cfg['currentVersion']]
+    # Snapshot URLs can become aliases. Always start with verified original bytes.
+    entry = bodies[cfg['currentVersion']]
+    if web_source:
+        if __package__:
+            from .web_delivery import checked_assets, checked_path, read_entry
+        else:
+            from web_delivery import checked_assets, checked_path, read_entry
+        if 'web' in previous:
+            prior = previous['web']
+            prior_id = previous['currentVersion']
+            read_entry(out, prior, prior_id, records[prior_id]['sha256'])
+            for _ in checked_assets(out, prior['assets'], prior['deferred']):
+                pass
+        spec = config.parent / web_source
+        stage_root, out_root = spec.parent.resolve(), out.resolve()
+        require(not stage_root.is_relative_to(out_root) and not out_root.is_relative_to(stage_root),
+                'Keep web staging separate from the package')
+        web = json.loads(spec.read_text(encoding='utf-8'))
+        entry = read_entry(spec.parent, web, cfg['currentVersion'], digest(entry))
+        if previous.get('web', {}).get('assets'):
+            require(web['webSha256'] != web['offlineSha256'],
+                    'Cannot replace a split web build with the offline snapshot')
+        for version in cfg['versions']:
+            if version['id'] == cfg['currentVersion']:
+                require(not (config.parent / version['source']).samefile(stage_root / 'index.html'),
+                        'Use separate offline and web entry files')
+        for rel, data in checked_assets(spec.parent, web['assets'], web['deferred']):
+            checked_path(out, rel)
+            reserve(rel, data)
+        manifest['web'] = web
+    mutable[output_path('index.html')] = entry
     mutable[previous_path] = (json.dumps(manifest, ensure_ascii=False, indent=2) + '\n').encode('utf-8')
     for path, data in immutable.items():
         if not path.exists():
@@ -209,7 +244,9 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('manifest', type=Path)
     parser.add_argument('--out', type=Path, required=True)
+    parser.add_argument('--online', action='store_true',
+                        help='Require a project webManifest and a verified online entry')
     args = parser.parse_args()
-    result = package(args.manifest, args.out)
+    result = package(args.manifest, args.out, online=args.online)
     print(json.dumps({'project': result['projectId'], 'versions': len(result['versions']),
-                      'out': str(args.out), 'publicationStatus': 'prepared'}, ensure_ascii=False))
+                      'out': str(args.out), 'online': 'web' in result, 'publicationStatus': 'prepared'}, ensure_ascii=False))

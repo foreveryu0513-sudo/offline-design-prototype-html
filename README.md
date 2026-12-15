@@ -12,9 +12,10 @@
 
 - 内容准入与真实产物回读：`scripts/check_delivery_content.py`。
 - 透明素材检查：`scripts/check_transparent_assets.py`，需要 Pillow。
-- 版本打包：`scripts/package_delivery.py`，历史内容与元数据冻结；切换入口前准备新文件及回滚副本。
+- 用 `scripts/package_delivery.py` 打包离线快照。线上交付另用 `--online`，固定入口按需取用同一版本的资源。历史内容与元数据冻结，切换入口前准备新文件及回滚副本。
+- [线上构建与验收](references/web-delivery.md)说明如何接入项目构建器、核验文件摘要、测量首屏加载并检查历史版本。
 
-Python 工具需要 Python 3.9 或更新版本。内容检查、打包及其回归仅使用标准库。运行回归：
+Python 工具需要 Python 3.9 或更新版本。内容检查、打包和单元测试仅使用标准库。可选的首屏实测脚本需要 Python Playwright 和 Chromium。可将环境变量 `DELIVERY_BROWSER` 设为本机 Chromium 可执行文件路径，一并运行浏览器回归。未设置时跳过浏览器测试。
 
 ```bash
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s scripts -p 'test_*.py'
