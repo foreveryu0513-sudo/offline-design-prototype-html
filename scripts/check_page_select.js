@@ -2,7 +2,7 @@
 () => {
   const results = [];
   for (const select of document.querySelectorAll('select:not([multiple])')) {
-    if (select.size > 1 || !select.getClientRects().length) continue;
+    if (select.closest('[data-product-root]') || select.size > 1 || !select.getClientRects().length) continue;
     const s = getComputedStyle(select);
     if (s.visibility === 'hidden') continue;
     const host = select.closest('.delivery-page-select, [data-page-select]');
@@ -32,6 +32,45 @@
     if (start<16 || end<44 || (a && end-right-a.width<7.99)) issues.push('spacing');
     if (longest>width+0.5 || !select.selectedOptions[0]?.label.trim()) issues.push('label');
     results.push({id:select.id, right, start, end, longest, width, issues});
+  }
+  // Scope this contract to the common delivery shell, never to its product previews.
+  for (const bar of document.querySelectorAll('.delivery-toolbar')) {
+    if (!bar.getClientRects().length || getComputedStyle(bar).visibility==='hidden') continue;
+    const btn = bar.querySelector('.dt-picker');
+    if (!btn) { results.push({id:bar.id,issues:['missing picker']}); continue; }
+    const label = btn.querySelector('span'), svg=btn.querySelector('svg');
+    const s=getComputedStyle(btn), rtl=s.direction==='rtl', box=btn.getBoundingClientRect();
+    const a=svg?.getBoundingClientRect(), l=label?.getBoundingClientRect();
+    const right = a && (rtl ? a.left-box.left : box.right-a.right);
+    const start=parseFloat(s.paddingInlineStart), end=parseFloat(s.paddingInlineEnd);
+    const issues=[];
+    const iconOK=(icon,path,viewBox,stroke)=> {
+      if (!icon || icon.childElementCount!==1 || icon.getAttribute('viewBox')!==viewBox ||
+          icon.firstElementChild.localName!=='path' || icon.firstElementChild.getAttribute('d')!==path)
+        return false;
+      const pen=getComputedStyle(icon.firstElementChild);
+      return pen.strokeLinecap==='round' && pen.strokeLinejoin==='round' &&
+        pen.stroke!=='none' && pen.fill==='none' && Math.abs(parseFloat(pen.strokeWidth)-stroke)<0.01 &&
+        pen.visibility==='visible' && Number(pen.opacity)>0 && Number(getComputedStyle(icon).opacity)>0;
+    };
+    if (!iconOK(svg,'m3 6 5 5 5-5','0 0 16 16',1.7) || !a ||
+        Math.abs(a.width-16)>0.1 || Math.abs(a.height-16)>0.1) issues.push('arrow shape');
+    if (!a || Math.abs(right-16)>0.1 || Math.abs(box.top+box.bottom-a.top-a.bottom)>1)
+      issues.push('arrow inset or alignment');
+    if (start<16 || end<44 || (a && l && (rtl ? l.left-a.right : a.left-l.right)<8)) issues.push('spacing');
+    if (!l || !label.textContent.trim() || label.scrollWidth>label.clientWidth+1 ||
+        label.scrollHeight>label.clientHeight+1 || l.top<box.top || l.bottom>box.bottom)
+      issues.push('label');
+    if (box.height<44 || s.borderRadius!=='8px' || bar.scrollWidth>bar.clientWidth+1) issues.push('control');
+    const action=bar.querySelector('.dt-download');
+    if (action && !action.hidden) {
+      const icon=action.querySelector('svg');
+      if (!iconOK(icon,'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5','0 0 24 24',1.8) ||
+          (innerWidth>=360 && Math.abs(icon.getBoundingClientRect().width-17)>0.1) ||
+          action.getBoundingClientRect().height<44 || action.scrollWidth>action.clientWidth+1)
+        issues.push('download control');
+    }
+    results.push({id:bar.id,right,start,end,width:box.width,issues});
   }
   return results;
 }
