@@ -1,6 +1,6 @@
 interface:
   display_name: "Figma 与 HTML 设计交付"
-  short_description: "交付 Figma 画板、离线 HTML 和按需加载的线上原型，验证交互与首屏性能"
-  default_prompt: "使用 $offline-design-prototype-html 按用户指定模板交付 Figma 大画板或 HTML；按需保留离线单文件，在线发布时拆分资源并验证性能、版本及交互。"
+  short_description: "交付 Figma 画板和 HTML 原型，首次上线自动接入本人开发机并核验原链接"
+  default_prompt: "使用 $offline-design-prototype-html 完成指定的设计交付，要求上线时沿用项目流程或自动接入我的测试机。"
 policy:
   allow_implicit_invocation: true
