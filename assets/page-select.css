@@ -1,0 +1,32 @@
+/* Scope to the handoff toolbar. The native select retains its keyboard and touch behavior. */
+.delivery-page-select {
+  position: relative;
+  display: grid;
+  min-inline-size: 0;
+  padding: 0;
+}
+.delivery-page-select > select {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: none;
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: 0;
+  padding-inline: 16px 44px;
+  text-align: start;
+  cursor: pointer;
+}
+.delivery-page-select > svg {
+  position: absolute;
+  inset-inline-end: 16px;
+  inset-block-start: 50%;
+  transform: translateY(-50%);
+  width: 16px;
+  height: 16px;
+  pointer-events: none;
+  color: inherit;
+}
+.delivery-page-select > select:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
