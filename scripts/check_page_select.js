@@ -62,6 +62,20 @@
         label.scrollHeight>label.clientHeight+1 || l.top<box.top || l.bottom>box.bottom)
       issues.push('label');
     if (box.height<44 || s.borderRadius!=='8px' || bar.scrollWidth>bar.clientWidth+1) issues.push('control');
+    const menu=bar.querySelector('.dt-menu');
+    const expanded=btn.getAttribute('aria-expanded')==='true';
+    if (!menu || expanded!==!!menu.getClientRects().length) issues.push('picker visibility');
+    if (menu && expanded) {
+      const m=menu.getBoundingClientRect();
+      const gap=menu.hasAttribute('data-above') ? box.top-m.bottom : m.top-box.bottom;
+      if (Math.abs(m.left-box.left)>1 || Math.abs(m.width-box.width)>1 || Math.abs(gap-6)>1)
+        issues.push('picker anchor');
+      if (menu.matches(':modal') || menu.getAttribute('aria-modal')==='true' ||
+          !btn.contains(document.elementFromPoint(box.left+box.width/2,box.top+box.height/2)))
+        issues.push('modal picker');
+      if (m.height<1 || menu.scrollWidth>menu.clientWidth+1 || m.top<0 || m.bottom>innerHeight+1)
+        issues.push('picker overflow');
+    }
     const action=bar.querySelector('.dt-download');
     if (action && !action.hidden) {
       const icon=action.querySelector('svg');
