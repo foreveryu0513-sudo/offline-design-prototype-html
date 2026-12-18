@@ -1,0 +1,37 @@
+#localHtml, #localDialog button {
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  font:500 13px/20px system-ui,sans-serif; color:#235f45; background:#fff;
+  padding:8px 16px; border:1px solid #d9dfd6; border-radius:9px; cursor:pointer;
+  white-space:nowrap; margin:0; min-height:38px; box-sizing:border-box;
+}
+#localHtml svg { flex:none; width:17px; height:17px }
+#localHtml:hover, #localDialog #localCancel:hover { background:#f5f7f4; border-color:#aab8ae }
+#localDialog {
+  width:min(396px,calc(100vw - 24px)); max-height:90dvh; box-sizing:border-box;
+  border:0; border-radius:20px; padding:20px; background:white; color:#26312b;
+  font:14px/1.5 system-ui,sans-serif; overflow:auto;
+}
+#localDialog::backdrop { background:#10211866 }
+#localDialog :is(form,h2,p,footer,label,input,div) { margin:0; padding:0 }
+#localDialog form { display:grid; gap:16px; grid-template-columns:minmax(0,1fr) }
+#localDialog h2 { font-size:20px; font-weight:700; line-height:1.4 }
+#localDialog p { font-size:13px; line-height:20px; color:#626d65 }
+#localDialog #localChoices { display:grid; gap:16px }
+#localDialog label { display:flex; gap:12px; align-items:center; cursor:pointer; overflow-wrap:anywhere }
+#localDialog input { width:18px; height:18px; flex:none; accent-color:#235f45; cursor:pointer }
+#localDialog footer { display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap }
+#localDialog #localSave { background:#235f45; color:#fff; border-color:#235f45 }
+#localDialog #localSave:enabled:hover { background:#194932 }
+#localDialog #localStatus:empty { display:none }
+#localDialog #localStatus { color:#963522 }
+#localDialog #localSave:disabled { opacity:.55; cursor:default }
+#localDialog :focus-visible, #localHtml:focus-visible { outline:2px solid #286649; outline-offset:2px }
+#localDialog [hidden] { display:none !important }
+#localDialog .localGroup { display:grid; grid-template-columns:minmax(0,1fr); gap:12px; margin:0; padding:0 }
+#localDialog h3 { font:600 14px/21px system-ui,sans-serif; margin:0; padding:0; color:inherit }
+#localDialog #localRecipients { display:flex; flex-wrap:wrap; gap:12px 24px }
+#localDialog #localRecipients label { max-width:100%; min-width:0 }
+#localDialog label:has(input:disabled), #localDialog input:disabled { cursor:default }
+#localDialog #localChoices label:has(input:disabled) { color:#626d65 }
+#localDialog #localVersion { min-height:24px }
+#localDialog #localHistory { overflow-wrap:anywhere }
